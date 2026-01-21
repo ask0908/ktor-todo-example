@@ -2,15 +2,27 @@ package com.example.plugins
 
 import com.example.common.ApiResponse
 import com.example.common.ErrorCode
+import com.example.common.InvalidRequestException
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.plugins.statuspages.exception
 import io.ktor.server.response.respond
 
 fun Application.configureStatusPages() {
     install(StatusPages) {
-        exception<NoSuchElementException> { call, cause ->
+        exception<InvalidRequestException> { call, exception ->
+            call.respond(
+                HttpStatusCode.BadRequest,
+                ApiResponse.error(
+                    exception.errorCode.code,
+                    exception.message
+                )
+            )
+        }
+
+        exception<NoSuchElementException> { call, _ ->
             call.respond(
                 HttpStatusCode.NotFound,
                 ApiResponse.error(
