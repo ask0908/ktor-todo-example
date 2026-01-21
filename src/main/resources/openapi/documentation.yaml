@@ -1,0 +1,235 @@
+openapi: 3.0.0
+info:
+  title: Ktor TODO API
+  description: TODO 관리를 위한 REST API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: 로컬 개발 서버
+
+paths:
+  /:
+    get:
+      summary: 루트 엔드포인트
+      description: 서버 상태 확인
+      responses:
+        '200':
+          description: 성공
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Hello World!!!"
+
+  /todos:
+    get:
+      summary: Todo 목록 조회
+      description: 모든 TODO 항목을 조회합니다
+      tags:
+        - Todos
+      responses:
+        '200':
+          description: 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoListResponse'
+
+    post:
+      summary: Todo 생성
+      description: 새로운 TODO 항목을 생성합니다
+      tags:
+        - Todos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTodoRequest'
+      responses:
+        '201':
+          description: 생성 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+
+  /todos/{id}:
+    get:
+      summary: Todo 조회
+      description: 특정 TODO 항목을 ID로 조회합니다
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Todo ID
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: 조회 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+        '404':
+          description: Todo를 찾을 수 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      summary: Todo 업데이트
+      description: 기존 TODO 항목을 업데이트합니다
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Todo ID
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTodoRequest'
+      responses:
+        '200':
+          description: 업데이트 성공
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+        '404':
+          description: Todo를 찾을 수 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Todo 삭제
+      description: TODO 항목을 삭제합니다
+      tags:
+        - Todos
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Todo ID
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: 삭제 성공
+        '404':
+          description: Todo를 찾을 수 없음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    Todo:
+      type: object
+      required:
+        - id
+        - title
+        - completed
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Todo ID
+          example: 1
+        title:
+          type: string
+          description: Todo 제목
+          example: "string"
+        completed:
+          type: boolean
+          description: 완료 여부
+          example: false
+
+    CreateTodoRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          description: Todo 제목
+          example: "string"
+
+    UpdateTodoRequest:
+      type: object
+      required:
+        - title
+        - completed
+      properties:
+        title:
+          type: string
+          description: Todo 제목
+          example: "string"
+        completed:
+          type: boolean
+          description: 완료 여부
+          example: true
+
+    ApiResponse:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          description: 요청 성공 여부
+          example: true
+        data:
+          description: 응답 데이터
+        message:
+          type: string
+          description: 에러 메시지 (실패시)
+          nullable: true
+
+    TodoResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Todo'
+
+    TodoListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Todo'
+
+    ErrorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          required:
+            - message
+          properties:
+            success:
+              example: false
+            message:
+              type: string
+              example: "Todo를 찾을 수 없습니다"

@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.plugins.configureOpenApi
 import com.example.plugins.configureRouting
 import com.example.plugins.configureSerialization
 import com.example.plugins.configureStatusPages
@@ -12,5 +13,6 @@ fun main(args: Array<String>) {
 fun Application.module() {
     configureSerialization()
     configureStatusPages()
+    configureOpenApi()
     configureRouting()
 }
